@@ -4,6 +4,8 @@ import (
 	"crypto"
 	"crypto/aes"
 	"crypto/cipher"
+	_ "crypto/sha256"
+	_ "crypto/sha512"
 	"crypto/tls"
 	"fmt"
 

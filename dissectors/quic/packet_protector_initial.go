@@ -2,6 +2,7 @@ package quic
 
 import (
 	"crypto"
+	_ "crypto/sha256"
 	"crypto/tls"
 	"fmt"
 )
