@@ -1,5 +1,5 @@
 package user_agent
 
 const (
-	Edge = Edge_140
+	Edge = Edge_158
 )
