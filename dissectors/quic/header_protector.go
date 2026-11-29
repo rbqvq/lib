@@ -27,7 +27,7 @@ func newHeaderProtector(suite uint16, trafficSecret []byte, hkdfLabel string) (h
 		hpKey := hkdfExpandLabel(crypto.SHA256, trafficSecret, nil, hkdfLabel, 32)
 		return newChaChaHeaderProtector(hpKey)
 	default:
-		return nil, fmt.Errorf("quic.newHeaderProtector: Invalid cipher suite id: %d", suite)
+		return nil, fmt.Errorf("lib/dissectors/quic: invalid header protector cipher suite id: %d", suite)
 	}
 }
 
@@ -41,14 +41,14 @@ var _ headerProtector = (*aesHeaderProtector)(nil)
 func newAESHeaderProtector(hpKey []byte) (headerProtector, error) {
 	block, err := aes.NewCipher(hpKey)
 	if err != nil {
-		return nil, fmt.Errorf("quic.newAESHeaderProtector: error creating new AES cipher: %s", err)
+		return nil, fmt.Errorf("lib/dissectors/quic: error creating new AES cipher: %s", err)
 	}
 	return &aesHeaderProtector{block: block}, nil
 }
 
 func (p *aesHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, hdrBytes []byte) error {
 	if size := len(sample); size != 16 {
-		return fmt.Errorf("invalid sample size: %d", size)
+		return fmt.Errorf("lib/dissectors/quic: invalid sample size: %d", size)
 	}
 
 	var mask [aes.BlockSize]byte
@@ -68,7 +68,7 @@ func (p *aesHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, hdr
 
 func (p *aesHeaderProtector) DecryptShortHeader(h *ShortHeader, sample []byte, hdrBytes []byte) error {
 	if size := len(sample); size != 16 {
-		return fmt.Errorf("invalid sample size: %d", size)
+		return fmt.Errorf("lib/dissectors/quic: invalid sample size: %d", size)
 	}
 
 	var mask [aes.BlockSize]byte
@@ -99,7 +99,7 @@ func newChaChaHeaderProtector(hpKey []byte) (headerProtector, error) {
 
 func (p *chachaHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, hdrBytes []byte) error {
 	if size := len(sample); size != 16 {
-		return fmt.Errorf("invalid sample size: %d", size)
+		return fmt.Errorf("lib/dissectors/quic: invalid sample size: %d", size)
 	}
 
 	cipher, err := chacha20.NewUnauthenticatedCipher(p.key[:], sample[4:])
@@ -125,7 +125,7 @@ func (p *chachaHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, 
 
 func (p *chachaHeaderProtector) DecryptShortHeader(h *ShortHeader, sample []byte, hdrBytes []byte) error {
 	if size := len(sample); size != 16 {
-		return fmt.Errorf("invalid sample size: %d", size)
+		return fmt.Errorf("lib/dissectors/quic: invalid sample size: %d", size)
 	}
 
 	cipher, err := chacha20.NewUnauthenticatedCipher(p.key[:], sample[4:])

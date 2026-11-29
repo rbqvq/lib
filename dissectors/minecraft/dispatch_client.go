@@ -20,6 +20,6 @@ func ClientDispatchStatus(version uint32, pkt *Packet) (Message, error) {
 	case 1:
 		return parsePongRequest(version, r)
 	default:
-		return nil, fmt.Errorf("dissectors/minecraft: bad packet id (Status, id=%d)", id)
+		return nil, fmt.Errorf("lib/dissectors/minecraft: bad packet id (Status, id=%d)", id)
 	}
 }

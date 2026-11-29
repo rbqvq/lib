@@ -54,7 +54,7 @@ func NewConn(c net.Conn) (*Conn, error) {
 		cc.network = "ip"
 		cc.c, err = c.SyscallConn()
 	default:
-		return nil, errors.New("unknown connection type")
+		return nil, errors.New("lib/net/netio/batch/internal/socket: unknown connection type")
 	}
 	if err != nil {
 		return nil, err

@@ -6,7 +6,7 @@ import (
 	"runtime/debug"
 )
 
-var ErrNoCrash = errors.New("crash: log not found")
+var ErrNoCrash = errors.New("lib/runtime/crash: log not found")
 
 func Get(file string) ([]byte, error) {
 	info, err := os.Stat(file)

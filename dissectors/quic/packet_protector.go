@@ -79,6 +79,6 @@ func newPacketProtector(suite uint16, trafficSecret []byte, keyLabel, ivLabel, h
 
 		return &PacketProtector{aead: aead, headerProtector: hp}, nil
 	default:
-		return nil, fmt.Errorf("quic.newPacketProtector: Invalid cipher suite id: %d", suite)
+		return nil, fmt.Errorf("lib/dissectors/quic: invalid packet protector cipher suite id: %d", suite)
 	}
 }

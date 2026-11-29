@@ -54,7 +54,7 @@ func parseInitial(r *bytes.Reader) (*Initial, error) {
 
 func (m *Initial) Format(vers uint32) ([]byte, error) {
 	if vers != m.Version {
-		return nil, fmt.Errorf("unexpected version, want=%d, got=%d", m.Version, vers)
+		return nil, fmt.Errorf("lib/dissectors/minecraft: unexpected initial format version, want=%d, got=%d", m.Version, vers)
 	}
 
 	hostSize := len(m.ServerHost)

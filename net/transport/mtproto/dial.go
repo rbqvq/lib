@@ -29,7 +29,7 @@ func Dial(dialer libnet.Dialer, dataCenter uint16) (net.Conn, error) {
 	case 10003:
 		addrs = []string{"149.154.175.117:443", "[2001:b28:f23d:f003::e]:443"}
 	default:
-		return nil, fmt.Errorf("bad DC: %d", dataCenter)
+		return nil, fmt.Errorf("lib/net/transport/mtproto: invalid DC: %d", dataCenter)
 	}
 
 	for _, addr := range addrs {
@@ -41,5 +41,5 @@ func Dial(dialer libnet.Dialer, dataCenter uint16) (net.Conn, error) {
 		return proxy, nil
 	}
 
-	return nil, fmt.Errorf("cannot dial to the DC %d", dataCenter)
+	return nil, fmt.Errorf("lib/net/transport/mtproto: all attempts to dial to the DC %d failed", dataCenter)
 }

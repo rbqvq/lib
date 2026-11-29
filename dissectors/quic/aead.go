@@ -50,15 +50,15 @@ func (f *xorNonceAEAD) Open(out, nonce, ciphertext, additionalData []byte) ([]by
 
 func aeadAESGCMTLS13(key, nonceMask []byte) (*xorNonceAEAD, error) {
 	if len(nonceMask) != aeadNonceLength {
-		return nil, errors.New("quic: internal error: wrong nonce length")
+		return nil, errors.New("lib/dissectors/quic: internal error: wrong nonce length")
 	}
 	aes, err := aes.NewCipher(key)
 	if err != nil {
-		return nil, fmt.Errorf("quic: error creating new cipher: %s", err)
+		return nil, fmt.Errorf("lib/dissectors/quic: error creating new cipher: %s", err)
 	}
 	aead, err := cipher.NewGCM(aes)
 	if err != nil {
-		return nil, fmt.Errorf("quic: error creating new aead cipher: %s", err)
+		return nil, fmt.Errorf("lib/dissectors/quic: error creating new aead cipher: %s", err)
 	}
 
 	ret := &xorNonceAEAD{aead: aead}
@@ -68,11 +68,11 @@ func aeadAESGCMTLS13(key, nonceMask []byte) (*xorNonceAEAD, error) {
 
 func aeadChaCha20Poly1305(key, nonceMask []byte) (*xorNonceAEAD, error) {
 	if len(nonceMask) != aeadNonceLength {
-		return nil, errors.New("quic: internal error: wrong nonce length")
+		return nil, errors.New("lib/dissectors/quic: internal error: wrong nonce length")
 	}
 	aead, err := chacha20poly1305.New(key)
 	if err != nil {
-		return nil, fmt.Errorf("quic: error creating new aead cipher: %s", err)
+		return nil, fmt.Errorf("lib/dissectors/quic: error creating new aead cipher: %s", err)
 	}
 
 	ret := &xorNonceAEAD{aead: aead}

@@ -35,7 +35,7 @@ func CheckAuthRequestV5(packet []byte) error {
 
 	for _, method := range methods {
 		if !method.Valid() {
-			return fmt.Errorf("invalid socks5 auth method: %d", method)
+			return fmt.Errorf("lib/dissectors/socks: invalid socks5 auth method: %d", method)
 		}
 	}
 

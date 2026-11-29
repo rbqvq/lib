@@ -452,7 +452,7 @@ func parseFrames(b *bytes.Reader) ([]FrameCrypto, error) {
 				return nil, err
 			}
 		default:
-			return nil, fmt.Errorf("unknown frame type %d", frameType)
+			return nil, fmt.Errorf("lib/dissectors/quic: unknown frame type %d", frameType)
 		}
 	}
 

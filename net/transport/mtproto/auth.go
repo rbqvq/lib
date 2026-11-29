@@ -29,7 +29,7 @@ func (s *Secret) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	if len(raw) != len(s) {
-		return fmt.Errorf("secret: expected %d bytes, got %d", len(s), len(raw))
+		return fmt.Errorf("lib/net/transport/mtproto: invalid secret, expected %d bytes, got %d", len(s), len(raw))
 	}
 	copy(s[:], raw)
 	return nil

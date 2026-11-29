@@ -281,7 +281,7 @@ func parseGoogleFrames(b *bytes.Reader, v Version, packetNumberLen int64) ([]Fra
 					b.Seek(int64(num_timestamp-1)*(1+2), io.SeekCurrent)
 				}
 			default:
-				return nil, fmt.Errorf("unknown google frame type %d", frameType)
+				return nil, fmt.Errorf("lib/dissectors/quic: unknown google frame type %d", frameType)
 			}
 		}
 	}

@@ -59,7 +59,7 @@ func Server(conn io.ReadWriteCloser, secret Secret) (*Conn, error) {
 	decoder.XORKeyStream(h[:], h[:])
 	typ := h.ConnectionType()
 	if typ == ConnectionTypeUnknown {
-		return nil, fmt.Errorf("unknown connection type: %#x", h.connectionType())
+		return nil, fmt.Errorf("lib/net/transport/mtproto: unknown connection type: %#x", h.connectionType())
 	}
 	dataCenter := h.DataCenterID()
 

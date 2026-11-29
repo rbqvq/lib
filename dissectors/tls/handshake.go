@@ -59,7 +59,7 @@ func ParseHandshakeClientHello(r *bytes.Reader) (*ClientHello, error) {
 	}
 
 	if h.Type != TypeClientHello {
-		return nil, fmt.Errorf("bad handshake type: %d", h.Type)
+		return nil, fmt.Errorf("lib/dissectors/tls: bad client hello handshake type: %d", h.Type)
 	}
 
 	msgData, err := readFull(r, int(h.Length))

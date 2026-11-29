@@ -65,7 +65,7 @@ func ParseInitialPacket(packet []byte, options ...ParseInitialPacketOption) (*In
 		}
 	}
 	if !v.IsSupportedVersion() {
-		return nil, fmt.Errorf("unsupported version %d or not a QUIC packet", v)
+		return nil, fmt.Errorf("lib/dissectors/quic: unsupported version %d or not a QUIC packet", v)
 	}
 
 	typeByte := packet[0]
