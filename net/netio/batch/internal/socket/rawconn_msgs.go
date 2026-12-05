@@ -6,6 +6,7 @@ import (
 	"net"
 
 	"golang.org/x/net/ipv4"
+	"golang.org/x/sys/unix"
 )
 
 func (c *Conn) recvMsgs(ms []ipv4.Message, flags int) (int, error) {
@@ -30,8 +31,16 @@ func (c *Conn) sendMsgs(ms []ipv4.Message, flags int) (int, error) {
 	tmps := defaultMmsgTmpsPool.Get()
 	defer defaultMmsgTmpsPool.Put(tmps)
 	var marshalFn func(net.Addr, []byte) int
-	if c.network != "tcp" {
+	switch c.family {
+	case unix.AF_INET:
 		marshalFn = marshalInetAddr
+	case unix.AF_INET6:
+		marshalFn = marshalInet6Addr
+	default:
+		return 0, &net.OpError{Op: "sendMsgs", Net: c.network, Err: unix.EAFNOSUPPORT}
+	}
+	if c.network == "tcp" {
+		marshalFn = nil
 	}
 	hs := tmps.packer.pack(ms, nil, marshalFn)
 	n, err := tmps.syscaller.sendmsgs(c.c, hs, flags)

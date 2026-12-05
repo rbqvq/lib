@@ -8,6 +8,7 @@ import (
 
 // A Conn represents a raw connection.
 type Conn struct {
+	family  int
 	network string
 	c       syscall.RawConn
 }
@@ -56,6 +57,10 @@ func NewConn(c net.Conn) (*Conn, error) {
 	default:
 		return nil, errors.New("lib/net/netio/batch/internal/socket: unknown connection type")
 	}
+	if err != nil {
+		return nil, err
+	}
+	err = cc.init()
 	if err != nil {
 		return nil, err
 	}
