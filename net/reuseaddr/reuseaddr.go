@@ -42,6 +42,12 @@ func cacheCleanup() {
 func ResolveTCPAddr(laddr netip.AddrInterface, port uint16) (ret *net.TCPAddr) {
 	lazyinit()
 	key := netip.AddrInterfacePortFrom(laddr, port)
+
+	v, _ := cacheTCPAddr.Load(key)
+	if ret = v.Value(); ret != nil {
+		return ret
+	}
+
 	cacheTCPAddr.Compute(key, func(v weak.Pointer[net.TCPAddr], _ bool) (weak.Pointer[net.TCPAddr], xsync.ComputeOp) {
 		if ret = v.Value(); ret != nil {
 			return v, xsync.CancelOp
@@ -63,6 +69,12 @@ func ResolveTCPAddr(laddr netip.AddrInterface, port uint16) (ret *net.TCPAddr) {
 func ResolveUDPAddr(laddr netip.AddrInterface, port uint16) (ret *net.UDPAddr) {
 	lazyinit()
 	key := netip.AddrInterfacePortFrom(laddr, port)
+
+	v, _ := cacheUDPAddr.Load(key)
+	if ret = v.Value(); ret != nil {
+		return ret
+	}
+
 	cacheUDPAddr.Compute(key, func(v weak.Pointer[net.UDPAddr], _ bool) (weak.Pointer[net.UDPAddr], xsync.ComputeOp) {
 		if ret = v.Value(); ret != nil {
 			return v, xsync.CancelOp
@@ -83,6 +95,12 @@ func ResolveUDPAddr(laddr netip.AddrInterface, port uint16) (ret *net.UDPAddr) {
 
 func ResolveIPAddr(laddr netip.AddrInterface) (ret *net.IPAddr) {
 	lazyinit()
+
+	v, _ := cacheIPAddr.Load(laddr)
+	if ret = v.Value(); ret != nil {
+		return ret
+	}
+
 	cacheIPAddr.Compute(laddr, func(v weak.Pointer[net.IPAddr], _ bool) (weak.Pointer[net.IPAddr], xsync.ComputeOp) {
 		if ret = v.Value(); ret != nil {
 			return v, xsync.CancelOp
