@@ -26,7 +26,7 @@ func lazyinit() {
 }
 
 func cacheCleanup() {
-	for range time.Tick(time.Hour) {
+	for range time.Tick(10 * time.Minute) {
 		cacheTCPAddr.DeleteMatching(func(_ netip.AddrInterfacePort, v weak.Pointer[net.TCPAddr]) (bool, bool) {
 			return v.Value() == nil, false
 		})
