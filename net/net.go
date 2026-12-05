@@ -21,12 +21,12 @@ func JoinHostPort(host string, port uint16) string {
 	return fmt.Sprintf("%s:%d", host, port)
 }
 
-func ResolveAddr(network string, forward string) (net.Addr, error) {
+func ResolveAddr(network string, address string) (net.Addr, error) {
 	switch network {
 	case "tcp", "tcp4", "tcp6":
-		return net.ResolveTCPAddr(network, forward)
+		return net.ResolveTCPAddr(network, address)
 	case "udp", "udp4", "udp6":
-		return net.ResolveUDPAddr(network, forward)
+		return net.ResolveUDPAddr(network, address)
 	default:
 		return nil, errors.ErrUnsupported
 	}
