@@ -149,11 +149,6 @@ func (r *syscaller) sendmsgs(c syscall.RawConn, hs mmsghdrs, flags int) (int, er
 	return r.n, nil
 }
 
-func (r *syscaller) sendmsgsF(s uintptr) bool {
-	r.n, r.operr = sendmsgs(s, r.hs, r.flags)
-	return ioComplete(r.flags, r.operr)
-}
-
 // mmsgTmps holds reusable temporary helpers for recvmsgs and sendmsgs.
 type mmsgTmps struct {
 	packer    mmsghdrsPacker
