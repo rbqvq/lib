@@ -12,9 +12,11 @@ import (
 )
 
 func (r *syscaller) sendmsgsF(s uintptr) bool {
-	const maxBackoff = 32 * time.Millisecond
+	const maxRetry = 36 // 1s
+	const maxBackoff = 64 * time.Millisecond
 	backoff := time.Millisecond
 
+	var count int
 	for {
 		r.n, r.operr = sendmsgs(s, r.hs, r.flags)
 		if r.operr == nil {
@@ -28,6 +30,12 @@ func (r *syscaller) sendmsgsF(s uintptr) bool {
 		}
 		if r.flags&syscall.MSG_DONTWAIT != 0 {
 			// Caller explicitly said don't wait, so always return immediately.
+			break
+		}
+
+		count++
+		if count >= maxRetry {
+			// We have retried enough, return with the error.
 			break
 		}
 
