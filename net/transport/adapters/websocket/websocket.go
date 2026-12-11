@@ -4,6 +4,7 @@ import (
 	"io"
 	"net"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -13,10 +14,11 @@ var _ net.Conn = (*WebsocketConn)(nil)
 var _ io.ReaderFrom = (*WebsocketConn)(nil)
 
 type WebsocketConn struct {
-	in, out sync.Mutex
-	conn    *websocket.Conn
+	conn *websocket.Conn
 
-	r io.Reader
+	r        io.Reader
+	in, out  sync.Mutex
+	isClosed atomic.Bool
 }
 
 func New(c *websocket.Conn) *WebsocketConn {
@@ -36,6 +38,10 @@ func (c *WebsocketConn) next() error {
 }
 
 func (c *WebsocketConn) Read(b []byte) (n int, err error) {
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
+
 	c.in.Lock()
 	defer c.in.Unlock()
 
@@ -53,6 +59,10 @@ read:
 	}
 
 next:
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
+
 	err = c.next()
 	if err != nil {
 		return 0, err
@@ -61,8 +71,16 @@ next:
 }
 
 func (c *WebsocketConn) Write(b []byte) (int, error) {
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
+
 	c.out.Lock()
 	defer c.out.Unlock()
+
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
 
 	err := c.conn.WriteMessage(websocket.BinaryMessage, b)
 	if err != nil {
@@ -73,8 +91,16 @@ func (c *WebsocketConn) Write(b []byte) (int, error) {
 }
 
 func (c *WebsocketConn) ReadFrom(r io.Reader) (int64, error) {
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
+
 	c.out.Lock()
 	defer c.out.Unlock()
+
+	if c.isClosed.Load() {
+		return 0, net.ErrClosed
+	}
 
 	w, err := c.conn.NextWriter(websocket.BinaryMessage)
 	if err != nil {
@@ -86,19 +112,24 @@ func (c *WebsocketConn) ReadFrom(r io.Reader) (int64, error) {
 }
 
 func (c *WebsocketConn) Ping() error {
-	c.out.Lock()
-	defer c.out.Unlock()
+	if c.isClosed.Load() {
+		return net.ErrClosed
+	}
 
 	return c.conn.WriteMessage(websocket.PingMessage, nil)
 }
 
 func (c *WebsocketConn) Close() error {
-	if c.out.TryLock() {
-		defer c.out.Unlock()
-
-		c.conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""))
+	if c.isClosed.Swap(true) {
+		return net.ErrClosed
 	}
 
+	if !c.out.TryLock() {
+		return c.conn.Close()
+	}
+	defer c.out.Unlock()
+
+	c.conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""))
 	return c.conn.Close()
 }
 
