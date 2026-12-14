@@ -1,0 +1,49 @@
+package settings
+
+import "fmt"
+
+type ID uint16
+
+const (
+	HEADER_TABLE_SIZE                ID = 0x01
+	ENABLE_PUSH                      ID = 0x02
+	MAX_CONCURRENT_STREAMS           ID = 0x03
+	INITIAL_WINDOW_SIZE              ID = 0x04
+	MAX_FRAME_SIZE                   ID = 0x05
+	MAX_HEADER_LIST_SIZE             ID = 0x06
+	SETTINGS_ENABLE_CONNECT_PROTOCOL ID = 0x08
+	SETTINGS_NO_RFC7540_PRIORITIES   ID = 0x09
+	TLS_RENEG_PERMITTED              ID = 0x10
+	SETTINGS_ENABLE_METADATA         ID = 0x4d44
+)
+
+func (id ID) String() string {
+	switch id {
+	case HEADER_TABLE_SIZE:
+		return "HEADER_TABLE_SIZE"
+	case ENABLE_PUSH:
+		return "ENABLE_PUSH"
+	case MAX_CONCURRENT_STREAMS:
+		return "MAX_CONCURRENT_STREAMS"
+	case INITIAL_WINDOW_SIZE:
+		return "INITIAL_WINDOW_SIZE"
+	case MAX_FRAME_SIZE:
+		return "MAX_FRAME_SIZE"
+	case MAX_HEADER_LIST_SIZE:
+		return "MAX_HEADER_LIST_SIZE"
+	case SETTINGS_ENABLE_CONNECT_PROTOCOL:
+		return "SETTINGS_ENABLE_CONNECT_PROTOCOL"
+	case SETTINGS_NO_RFC7540_PRIORITIES:
+		return "SETTINGS_NO_RFC7540_PRIORITIES"
+	case TLS_RENEG_PERMITTED:
+		return "TLS_RENEG_PERMITTED"
+	case SETTINGS_ENABLE_METADATA:
+		return "SETTINGS_ENABLE_METADATA"
+	default:
+		return fmt.Sprintf("UNKNOWN (%d)", id)
+	}
+}
+
+const (
+	ACK_FLAG = 0b00000001
+)
