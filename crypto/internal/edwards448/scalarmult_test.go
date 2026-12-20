@@ -144,7 +144,7 @@ func BenchmarkScalarBaseMult(b *testing.B) {
 	var p Point
 	s := scalarFromInt64(12345)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p.ScalarBaseMult(s)
 	}
 }
@@ -153,7 +153,7 @@ func BenchmarkScalarMult(b *testing.B) {
 	var p Point
 	s := scalarFromInt64(12345)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		p.ScalarMult(s, B)
 	}
 }

@@ -269,7 +269,7 @@ func TestScalarMultPointsOnCurve(t *testing.T) {
 
 func BenchmarkEncodingDecoding(b *testing.B) {
 	p := new(Point).Set(B)
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		buf := p.Bytes()
 		_, err := p.SetBytes(buf)
 		if err != nil {
