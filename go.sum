@@ -16,6 +16,8 @@ gitlab.com/CoiaPrant/exec v0.0.0-20261106175242-58ef006cbd24 h1:euE/DqjeLrogQGJH
 gitlab.com/CoiaPrant/exec v0.0.0-20261106175242-58ef006cbd24/go.mod h1:IgrQ9OCnIlgrwquq+Cyg8rLLF02SMOa7lbyQ4SfvInI=
 gitlab.com/go-extension/bytes v0.0.0-20260927104622-acf191cefba2 h1:B4Gp5qfUUud6ac+JKgByXCpHzzt/uoioVCzI1J8kp8A=
 gitlab.com/go-extension/bytes v0.0.0-20260927104622-acf191cefba2/go.mod h1:4HfUw0RE7vA8W8+2g6suzvb//qM4zXO4QDpQgK8sdbk=
+gitlab.com/go-extension/io v0.0.0-20261221094658-c48bc7ddff94 h1:2LO3hSxtAFNmP79SB1vloFG67nyYuPRzTO1XIiupsqQ=
+gitlab.com/go-extension/io v0.0.0-20261221094658-c48bc7ddff94/go.mod h1:Go1VDtYareiuaJX73y+zilcSo7yEXl2S/50bhQxzogU=
 gitlab.com/go-extension/rand v0.0.0-20261128182600-756dfcfec01a h1:Vkc46ACHv41BCSSkEUQHzWKvn0eITfUAWRXg3wJWdxg=
 gitlab.com/go-extension/rand v0.0.0-20261128182600-756dfcfec01a/go.mod h1:nRmjyZOSF6N/6yuRl7ui9wKb1DjMX9ELGzOwELwWVSU=
 go.uber.org/mock v0.5.2 h1:LbtPTcP8A5k9WPXj54PPPbjcI4Y6lhyOZXn+VS7wNko=
