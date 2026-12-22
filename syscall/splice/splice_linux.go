@@ -125,6 +125,8 @@ func splicePump(sock syscall.RawConn, pipefd int, inPipe int) (written int, err 
 				continue
 			case errors.Is(err, unix.EAGAIN):
 				return false
+			default:
+				return true
 			}
 		}
 		return true
