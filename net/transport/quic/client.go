@@ -25,6 +25,7 @@ func DialAddr(ctx context.Context, laddr *net.UDPAddr, addr string, tlsConf *tls
 	}
 	tr, err := setupTransport(connected.NewUDPConn(udpConn), tlsConf, true)
 	if err != nil {
+		udpConn.Close()
 		return nil, err
 	}
 	conn, err := dial(tr, ctx, udpAddr, addr, tlsConf, conf, false)
@@ -48,6 +49,7 @@ func DialAddrEarly(ctx context.Context, laddr *net.UDPAddr, addr string, tlsConf
 	}
 	tr, err := setupTransport(connected.NewUDPConn(udpConn), tlsConf, true)
 	if err != nil {
+		udpConn.Close()
 		return nil, err
 	}
 	conn, err := dial(tr, ctx, udpAddr, addr, tlsConf, conf, true)
