@@ -114,8 +114,10 @@ func parseExtensionKeyShare(r *bytes.Reader) ([]KeyShare, error) {
 		return nil, err
 	}
 
+	// Clients may send no key shares to request a group selection from the
+	// server. See RFC 8446, Section 4.2.8.
 	if length == 0 {
-		return nil, ErrDecode
+		return nil, nil
 	}
 
 	data, err := readFull(r, int(length))
