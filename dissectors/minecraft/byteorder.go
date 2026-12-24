@@ -2,8 +2,29 @@ package minecraft
 
 import (
 	"encoding/binary"
+	"fmt"
 	"io"
 )
+
+func boolean(v byte) (bool, error) {
+	switch v {
+	case 0x00:
+		return false, nil
+	case 0x01:
+		return true, nil
+	default:
+		return false, fmt.Errorf("expected 0x00 or 0x01 for boolean, got 0x%02X", v)
+	}
+}
+
+func writeBoolean(w io.Writer, v bool) {
+	if v {
+		w.Write([]byte{0x01})
+		return
+	}
+
+	w.Write([]byte{0x00})
+}
 
 func unsignedShort(b []byte) uint16 {
 	return binary.BigEndian.Uint16(b)

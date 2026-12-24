@@ -10,7 +10,7 @@ const maxVarIntLen = 5
 func readVarInt(r io.Reader) (val uint32, err error) {
 	n := 0
 	for sec := byte(0x80); sec&0x80 != 0; n++ {
-		if n > maxVarIntLen {
+		if n >= maxVarIntLen {
 			return 0, errors.New("lib/dissectors/minecraft: varint is too big")
 		}
 

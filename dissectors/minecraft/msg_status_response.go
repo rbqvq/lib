@@ -2,11 +2,15 @@ package minecraft
 
 import (
 	"encoding/json"
+	"errors"
 
 	"github.com/Tnze/go-mc/chat"
 	"github.com/Tnze/go-mc/server"
 	"gitlab.com/go-extension/bytes"
 )
+
+// maxStatusLen is the maximum length of the JSON, 32767 UTF-16 code units.
+const maxStatusLen = 32767 * 3
 
 type StatusResponse struct {
 	Version struct {
@@ -26,6 +30,9 @@ func parseStatusResponse(version uint32, r *bytes.Reader) (*StatusResponse, erro
 	n, err := readVarInt(r)
 	if err != nil {
 		return nil, err
+	}
+	if n > maxStatusLen {
+		return nil, errors.New("lib/dissectors/minecraft: status response is too big")
 	}
 	v, err := readFull(r, int(n))
 	if err != nil {
