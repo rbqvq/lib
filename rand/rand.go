@@ -30,7 +30,7 @@ func Uint16(min, max uint16) uint16 {
 }
 
 func String(n int) string {
-	chars := "0123456789abcdefghigklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	chars := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 	str := make([]byte, n)
 	for i := range n {
