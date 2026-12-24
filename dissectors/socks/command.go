@@ -3,7 +3,7 @@ package socks
 type Command uint8
 
 const (
-	CmdTcpConnect Command = iota
+	CmdTcpConnect Command = iota + 1
 	CmdTcpBind
 	CmdUdpAssociate
 )
