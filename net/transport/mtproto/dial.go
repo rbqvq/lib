@@ -33,7 +33,7 @@ func Dial(dialer libnet.Dialer, dataCenter uint16) (net.Conn, error) {
 	}
 
 	for _, addr := range addrs {
-		proxy, err := net.Dial("tcp", addr)
+		proxy, err := dialer.Dial("tcp", addr)
 		if err != nil {
 			continue
 		}
