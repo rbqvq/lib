@@ -11,7 +11,9 @@ import (
 )
 
 var _ net.Conn = (*WebsocketConn)(nil)
-var _ io.ReaderFrom = (*WebsocketConn)(nil)
+
+// controlTimeout is the timeout for writing a control message.
+const controlTimeout = 5 * time.Second
 
 type WebsocketConn struct {
 	conn *websocket.Conn
@@ -90,33 +92,12 @@ func (c *WebsocketConn) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 
-func (c *WebsocketConn) ReadFrom(r io.Reader) (int64, error) {
-	if c.isClosed.Load() {
-		return 0, net.ErrClosed
-	}
-
-	c.out.Lock()
-	defer c.out.Unlock()
-
-	if c.isClosed.Load() {
-		return 0, net.ErrClosed
-	}
-
-	w, err := c.conn.NextWriter(websocket.BinaryMessage)
-	if err != nil {
-		return 0, err
-	}
-	defer w.Close()
-
-	return io.Copy(w, r)
-}
-
 func (c *WebsocketConn) Ping() error {
 	if c.isClosed.Load() {
 		return net.ErrClosed
 	}
 
-	return c.conn.WriteMessage(websocket.PingMessage, nil)
+	return c.conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(controlTimeout))
 }
 
 func (c *WebsocketConn) Close() error {
@@ -129,7 +110,7 @@ func (c *WebsocketConn) Close() error {
 	}
 	defer c.out.Unlock()
 
-	c.conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""))
+	c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(controlTimeout))
 	return c.conn.Close()
 }
 
