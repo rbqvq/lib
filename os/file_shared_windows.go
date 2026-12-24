@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
+	"syscall"
 	"unsafe"
 
 	libsyscall "gitlab.com/CoiaPrant/lib/os/internal/syscall"
@@ -42,7 +44,19 @@ func openat(dirfd windows.Handle, name string, flag uint64, perm os.FileMode) (w
 // remains replaceable and removable while it is open and is opened
 // relative to a handle on its parent directory.
 func OpenFileShared(name string, flag int, perm os.FileMode) (*os.File, error) {
-	parent, err := os.OpenFile(filepath.Dir(name), os.O_RDONLY|libsyscall.O_DIRECTORY, 0)
+	// Paths relative to a handle are not normalized, so resolve "..", trailing
+	// dots and device names like NUL first. Without a base name, or with a
+	// device, there is no parent directory to open.
+	path, err := syscall.FullPath(name)
+	if err != nil {
+		return os.OpenFile(name, flag, perm)
+	}
+	dir, base := filepath.Split(path)
+	if base == "" || strings.HasPrefix(path, `\\.\`) {
+		return os.OpenFile(name, flag, perm)
+	}
+
+	parent, err := os.OpenFile(dir, os.O_RDONLY|libsyscall.O_DIRECTORY, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +64,7 @@ func OpenFileShared(name string, flag int, perm os.FileMode) (*os.File, error) {
 
 	h, err := openat(
 		windows.Handle(parent.Fd()),
-		filepath.Base(name),
+		base,
 		uint64(flag),
 		perm,
 	)
