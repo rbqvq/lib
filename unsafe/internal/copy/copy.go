@@ -15,20 +15,24 @@ func isNumericKind(kind reflect.Kind) bool {
 	}
 }
 
-func isConvertible(a, b reflect.Kind) bool {
+func isStringOrSlice(kind reflect.Kind) bool {
+	return kind == reflect.String || kind == reflect.Slice
+}
+
+func isConvertible(dst, src reflect.Type) bool {
+	// An interface accepts any type that implements it.
+	if src.AssignableTo(dst) {
+		return true
+	}
+
+	a, b := dst.Kind(), src.Kind()
 	if a == b {
 		return true
 	}
 
-	if !isNumericKind(a) {
-		return false
-	}
-
-	if !isNumericKind(b) {
-		return false
-	}
-
-	return true
+	// Note that this excludes the conversion of integers to strings.
+	return isNumericKind(a) && isNumericKind(b) ||
+		isStringOrSlice(a) && isStringOrSlice(b)
 }
 
 func copy(dst, src reflect.Value) {
@@ -44,6 +48,10 @@ func copy(dst, src reflect.Value) {
 		return
 	}
 
+	if src.Kind() != dst.Kind() {
+		return
+	}
+
 	switch src.Kind() {
 	case reflect.Chan, reflect.Map, reflect.Interface, reflect.Func:
 		return
@@ -53,8 +61,14 @@ func copy(dst, src reflect.Value) {
 		for i := range srcType.NumField() {
 			field := srcType.Field(i)
 
-			dst := dst.FieldByName(field.Name)
-			if !dst.IsValid() {
+			dstField, ok := dstType.FieldByName(field.Name)
+			if !ok {
+				continue
+			}
+
+			// The field may be promoted from a nil embedded pointer.
+			dst, err := dst.FieldByIndexErr(dstField.Index)
+			if err != nil {
 				continue
 			}
 
@@ -69,7 +83,7 @@ func copy(dst, src reflect.Value) {
 			Copy(dst, src)
 		}
 	case reflect.Array:
-		if !isConvertible(srcType.Elem().Kind(), dstType.Elem().Kind()) {
+		if !isConvertible(dstType.Elem(), srcType.Elem()) {
 			return
 		}
 
@@ -77,7 +91,7 @@ func copy(dst, src reflect.Value) {
 			copy(dst.Index(i), src.Index(i))
 		}
 	case reflect.Slice:
-		if src.IsNil() || !isConvertible(srcType.Elem().Kind(), dstType.Elem().Kind()) {
+		if src.IsNil() || !isConvertible(dstType.Elem(), srcType.Elem()) {
 			return
 		}
 
@@ -96,7 +110,7 @@ func copy(dst, src reflect.Value) {
 }
 
 func Copy(dst, src reflect.Value) {
-	if !isConvertible(dst.Kind(), src.Kind()) {
+	if !isConvertible(dst.Type(), src.Type()) {
 		return
 	}
 

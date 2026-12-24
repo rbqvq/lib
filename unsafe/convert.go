@@ -20,6 +20,9 @@ import (
 // Maps, channels, functions and interface values are not recursively copied.
 func Convert[T any](from any) (to T) {
 	src := reflect.ValueOf(from)
+	if !src.IsValid() {
+		return
+	}
 	if !src.CanAddr() {
 		v := reflect.New(src.Type()).Elem()
 		v.Set(src)
