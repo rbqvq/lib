@@ -14,7 +14,12 @@ func Int(min, max int) int {
 		min, max = max, min
 	}
 
-	return min + rand.Standard.IntN(max-min+1)
+	n := uint64(uint(max)-uint(min)) + 1
+	if n == 0 {
+		return int(rand.Standard.Uint64())
+	}
+
+	return min + int(rand.Standard.Uint64N(n))
 }
 
 func Uint16(min, max uint16) uint16 {
@@ -26,7 +31,7 @@ func Uint16(min, max uint16) uint16 {
 		min, max = max, min
 	}
 
-	return min + uint16(rand.Standard.Uint32N(uint32(max-min+1)))
+	return min + uint16(rand.Standard.Uint32N(uint32(max-min)+1))
 }
 
 func String(n int) string {
