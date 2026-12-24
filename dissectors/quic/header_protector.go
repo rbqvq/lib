@@ -15,6 +15,9 @@ import (
 type headerProtector interface {
 	DecryptLongHeader(h *LongHeader, sample []byte, hdrBytes []byte) error
 	DecryptShortHeader(h *ShortHeader, sample []byte, hdrBytes []byte) error
+
+	// received is called with the packet number of authenticated packets.
+	received(packetNumber int64)
 }
 
 func newHeaderProtector(suite uint16, trafficSecret []byte, hkdfLabel string) (headerProtector, error) {
@@ -64,7 +67,6 @@ func (p *aesHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, hdr
 	unmaskPacketNumber(h.Flags.PacketNumberLen, hdrBytes, mask[:])
 	packetNumber := int64(readPacketNumber(h.Flags.PacketNumberLen, hdrBytes))
 	h.PacketNumber = decodePacketNumber(h.Flags.PacketNumberLen, p.highestRcvdPN, packetNumber)
-	p.highestRcvdPN = max(p.highestRcvdPN, h.PacketNumber)
 	return nil
 }
 
@@ -84,8 +86,11 @@ func (p *aesHeaderProtector) DecryptShortHeader(h *ShortHeader, sample []byte, h
 	unmaskPacketNumber(h.Flags.PacketNumberLen, hdrBytes, mask[:])
 	packetNumber := int64(readPacketNumber(h.Flags.PacketNumberLen, hdrBytes))
 	h.PacketNumber = decodePacketNumber(h.Flags.PacketNumberLen, p.highestRcvdPN, packetNumber)
-	p.highestRcvdPN = max(p.highestRcvdPN, h.PacketNumber)
 	return nil
+}
+
+func (p *aesHeaderProtector) received(packetNumber int64) {
+	p.highestRcvdPN = max(p.highestRcvdPN, packetNumber)
 }
 
 type chachaHeaderProtector struct {
@@ -121,7 +126,6 @@ func (p *chachaHeaderProtector) DecryptLongHeader(h *LongHeader, sample []byte, 
 	unmaskPacketNumber(h.Flags.PacketNumberLen, hdrBytes, mask[:])
 	packetNumber := int64(readPacketNumber(h.Flags.PacketNumberLen, hdrBytes))
 	h.PacketNumber = decodePacketNumber(h.Flags.PacketNumberLen, p.highestRcvdPN, packetNumber)
-	p.highestRcvdPN = max(p.highestRcvdPN, h.PacketNumber)
 	return nil
 }
 
@@ -147,8 +151,11 @@ func (p *chachaHeaderProtector) DecryptShortHeader(h *ShortHeader, sample []byte
 	unmaskPacketNumber(h.Flags.PacketNumberLen, hdrBytes, mask[:])
 	packetNumber := int64(readPacketNumber(h.Flags.PacketNumberLen, hdrBytes))
 	h.PacketNumber = decodePacketNumber(h.Flags.PacketNumberLen, p.highestRcvdPN, packetNumber)
-	p.highestRcvdPN = max(p.highestRcvdPN, h.PacketNumber)
 	return nil
+}
+
+func (p *chachaHeaderProtector) received(packetNumber int64) {
+	p.highestRcvdPN = max(p.highestRcvdPN, packetNumber)
 }
 
 // decodePacketNumber calculates the packet number based its length and the last seen packet number

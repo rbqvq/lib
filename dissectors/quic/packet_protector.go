@@ -28,7 +28,12 @@ func (p *PacketProtector) Seal(out []byte, packetNumber int64, plaintext, additi
 func (p *PacketProtector) Open(out []byte, packetNumber int64, ciphertext, additionalData []byte) ([]byte, error) {
 	var nonce [8]byte
 	binary.BigEndian.PutUint64(nonce[:], uint64(packetNumber))
-	return p.aead.Open(out, nonce[:], ciphertext, additionalData)
+	out, err := p.aead.Open(out, nonce[:], ciphertext, additionalData)
+	if err != nil {
+		return nil, err
+	}
+	p.received(packetNumber)
+	return out, nil
 }
 
 func newPacketProtector(suite uint16, trafficSecret []byte, keyLabel, ivLabel, hpLabel string) (*PacketProtector, error) {
