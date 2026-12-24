@@ -2,6 +2,7 @@ package quic
 
 import (
 	"fmt"
+	"io"
 
 	"gitlab.com/go-extension/bytes"
 )
@@ -91,6 +92,12 @@ func ParseInitialPacket(packet []byte, options ...ParseInitialPacketOption) (*In
 		return nil, ErrNotInitialPacket
 	}
 	headerLen := int64(b.Offset())
+
+	// The packet must contain the whole payload, which must be long enough for
+	// the header protection sample.
+	if h.Length < 4+16 || h.Length > int64(b.Len()) {
+		return nil, io.ErrUnexpectedEOF
+	}
 
 	p := option.PacketProtector
 	if p == nil {
