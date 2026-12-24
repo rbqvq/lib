@@ -1,7 +1,6 @@
 package quic
 
 import (
-	"encoding/binary"
 	"fmt"
 	"io"
 
@@ -306,7 +305,7 @@ func parseFrames(b *bytes.Reader) ([]FrameCrypto, error) {
 			}
 
 			// Connection ID Length
-			length, err := readUint64(binary.BigEndian, b)
+			length, err := b.ReadByte()
 			if err != nil {
 				return nil, err
 			}

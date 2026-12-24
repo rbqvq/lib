@@ -32,7 +32,7 @@ func ParseCryptoGoogle(crypto []byte) (*CryptoGoogle, error) {
 
 	tagValues := make(map[string][]byte)
 	{
-		tagsLength := int((4 + 4) * tagNumber)
+		tagsLength := (4 + 4) * int(tagNumber)
 
 		if b.Len() < tagsLength {
 			return nil, io.ErrUnexpectedEOF

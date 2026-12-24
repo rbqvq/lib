@@ -168,14 +168,13 @@ func parseGoogleFrames(b *bytes.Reader, v Version, packetNumberLen int64) ([]Fra
 					return nil, err
 				}
 
-				// Length
-				if !flags.DataLen {
-					continue
-				}
-
-				length, err := readUint16(byteOrder, b)
-				if err != nil {
-					return nil, err
+				// Length, the data extends to the end of the packet without it
+				length := uint16(b.Len())
+				if flags.DataLen {
+					length, err = readUint16(byteOrder, b)
+					if err != nil {
+						return nil, err
+					}
 				}
 
 				if streamId != 1 { // Reserved Google QUIC (handshake, crypto, config updates...)
@@ -215,29 +214,29 @@ func parseGoogleFrames(b *bytes.Reader, v Version, packetNumberLen int64) ([]Fra
 
 						// Num Timestamp (-1) x (Delta Largest Observed + Time Since Previous Timestamp)
 						b.Seek(int64(num_timestamp-1)*(1+2), io.SeekCurrent)
+					}
 
-						if flags.NACK {
-							// Ack Range
-							num_ranges, err := b.ReadByte()
-							if err != nil {
-								return nil, err
-							}
+					if flags.NACK {
+						// Ack Range
+						num_ranges, err := b.ReadByte()
+						if err != nil {
+							return nil, err
+						}
 
-							if num_ranges > 0 {
-								// Num Ranges x (Missing Packet Number Delta + Range Length)
-								b.Seek(int64(num_ranges)*int64(flags.MissingPacketLen+1), io.SeekCurrent)
-							}
+						if num_ranges > 0 {
+							// Num Ranges x (Missing Packet Number Delta + Range Length)
+							b.Seek(int64(num_ranges)*int64(flags.MissingPacketLen+1), io.SeekCurrent)
+						}
 
-							// Ack Revived
-							num_revived, err := b.ReadByte()
-							if err != nil {
-								return nil, err
-							}
+						// Ack Revived
+						num_revived, err := b.ReadByte()
+						if err != nil {
+							return nil, err
+						}
 
-							if num_revived > 0 {
-								// Num Revived x (Revived Packet Number)
-								b.Seek(int64(num_revived)*int64(flags.LargestObservedLen), io.SeekCurrent)
-							}
+						if num_revived > 0 {
+							// Num Revived x (Revived Packet Number)
+							b.Seek(int64(num_revived)*int64(flags.LargestObservedLen), io.SeekCurrent)
 						}
 					}
 					continue
